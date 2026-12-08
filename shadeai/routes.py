@@ -118,9 +118,12 @@ def signup() -> Any:
             return render_template("signup.html", next_url=next_url, name=name, email=email), 400
 
         user = create_user(name, email, password)
+        latest_id = session.get("latest_analysis_id")
         session.clear()
         session["user_id"] = user["id"]
-        _claim_guest_analysis(user["id"])
+        if latest_id:
+            session["latest_analysis_id"] = latest_id
+            _claim_guest_analysis(user["id"])
         flash(f"Welcome to shadeAI, {user['name']}.", "success")
         return redirect(next_url if next_url.startswith("/") else url_for("main.dashboard"))
 

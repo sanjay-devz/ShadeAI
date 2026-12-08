@@ -290,10 +290,19 @@ h1 em, h2 em { font-weight: 500; color: var(--terracotta); font-style: italic; }
 .upload-footer span:last-child { color: var(--terracotta); font-size: 15px; }
 .upload-inner.has-preview:before {
   content: ''; position: absolute; inset: 0;
-  background: linear-gradient(0deg, rgba(33, 34, 29, 0.78), rgba(33, 34, 29, 0.2) 60%);
+  background: linear-gradient(0deg, rgba(33, 34, 29, 0.82), rgba(33, 34, 29, 0.25) 60%);
   z-index: 1;
+  pointer-events: none;
 }
 .preview-image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; }
+.upload-content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
 .preview-content { position: relative; z-index: 2; margin-top: auto; color: #fff; }
 .preview-content p, .preview-content .file-hint { color: #f2efe8; }
 

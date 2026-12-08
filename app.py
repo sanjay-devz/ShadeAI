@@ -5,7 +5,7 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-from flask import Flask
+from flask import Flask, jsonify, request
 
 from shadeai.db import init_db
 from shadeai.routes import bp
@@ -20,7 +20,7 @@ def create_app(test_config: dict | None = None) -> Flask:
     )
     app.config.from_mapping(
         SECRET_KEY=os.environ.get("SHADEAI_SECRET_KEY", "shadeai-dev-secret-change-in-prod"),
-        MAX_CONTENT_LENGTH=10 * 1024 * 1024,  # 10 MB max upload
+        MAX_CONTENT_LENGTH=25 * 1024 * 1024,  # 25 MB max upload
     )
 
     if test_config:
@@ -32,6 +32,14 @@ def create_app(test_config: dict | None = None) -> Flask:
 
     init_db(Path(db_path) if db_path else None)
     app.register_blueprint(bp)
+
+    @app.errorhandler(413)
+    def handle_too_large(_err):
+        msg = "Image is larger than 25 MB. Please choose a smaller photo."
+        if request.path.startswith("/api/"):
+            return jsonify({"ok": False, "error": msg}), 413
+        return msg, 413
+
     return app
 
 

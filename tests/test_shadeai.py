@@ -143,3 +143,16 @@ def test_guest_analysis_claimed_on_signup_and_saved_collections_flow(client) -> 
     clear_resp = client.post("/profile", data={"action": "clear_history"}, follow_redirects=True)
     assert clear_resp.status_code == 200
     assert b"Analyses stored: <strong>0</strong>" in clear_resp.data
+
+
+def test_form_post_analyze_redirects_to_results(client) -> None:
+    png_bytes = _make_portrait_png_bytes((210, 168, 130))
+    resp = client.post(
+        "/analyze",
+        data={"photo": (io.BytesIO(png_bytes), "selfie.png")},
+        content_type="multipart/form-data",
+        follow_redirects=True,
+    )
+    assert resp.status_code == 200
+    assert b"Undertone" in resp.data
+    assert b"Colours to" in resp.data

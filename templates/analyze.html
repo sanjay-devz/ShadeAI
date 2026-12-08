@@ -21,13 +21,15 @@
         <span class="step-count">01 <i>/</i> 03</span>
       </div>
       <div class="upload-inner" id="drop-zone">
-        <div class="upload-icon" id="upload-icon">↑</div>
-        <h3 id="upload-title">Drop your photo here</h3>
-        <p id="upload-copy">Clear, front-facing lighting without heavy filters gives the truest reading.</p>
-        <label class="button button-terracotta" for="photo-input">Choose a photo <span>＋</span></label>
-        <input id="photo-input" name="photo" type="file" accept="image/*" hidden>
-        <button type="submit" id="analyse-submit-btn" class="button button-dark" style="display:none; margin-top:12px;">Analyse my skin tone →</button>
-        <span class="file-hint">JPG, PNG, WEBP · Max 10 MB</span>
+        <div class="upload-content">
+          <div class="upload-icon" id="upload-icon">↑</div>
+          <h3 id="upload-title">Drop your photo here</h3>
+          <p id="upload-copy">Clear, front-facing lighting without heavy filters gives the truest reading.</p>
+          <label class="button button-terracotta" for="photo-input" id="choose-photo-label">Choose a photo <span>＋</span></label>
+          <input id="photo-input" name="photo" type="file" accept="image/*" hidden>
+          <button type="submit" id="analyse-submit-btn" class="button button-dark" style="display:none; margin-top:12px;">Analyse my skin tone →</button>
+          <span class="file-hint">JPG, PNG, WEBP · Max 25 MB</span>
+        </div>
       </div>
       <div id="upload-status" class="loading-note" aria-live="polite"></div>
       <div class="upload-footer">

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+from pathlib import Path
 from typing import Any
 
 import cv2
@@ -126,7 +127,11 @@ def _extract_skin_bgr_from_roi(roi_bgr: np.ndarray) -> tuple[int, int, int] | No
             pixels = trimmed
 
     if len(pixels) >= 30:
-        n_clusters = min(3, len(pixels))
+        unique_count = len(np.unique(pixels, axis=0))
+        if unique_count == 1:
+            p = pixels[0]
+            return int(p[0]), int(p[1]), int(p[2])
+        n_clusters = min(3, unique_count)
         kmeans = KMeans(n_clusters=n_clusters, n_init=5, random_state=42)
         labels = kmeans.fit_predict(pixels.astype(np.float32))
         counts = np.bincount(labels)
@@ -153,37 +158,65 @@ def _extract_polygon_roi(img_bgr: np.ndarray, landmarks: Any, indices: list[int]
     return img_bgr[y0:y1, x0:x1]
 
 
+def _rois_from_landmarks(img_bgr: np.ndarray, landmarks: Any) -> tuple[dict[str, np.ndarray], tuple[int, int, int, int]]:
+    h, w = img_bgr.shape[:2]
+    xs = [int(lm.x * w) for lm in landmarks]
+    ys = [int(lm.y * h) for lm in landmarks]
+    x0, y0 = max(0, min(xs)), max(0, min(ys))
+    x1, y1 = min(w, max(xs)), min(h, max(ys))
+    face_box = (x0, y0, max(1, x1 - x0), max(1, y1 - y0))
+    rois = {
+        "Forehead": _extract_polygon_roi(img_bgr, landmarks, _FOREHEAD_LANDMARKS),
+        "Left Cheek": _extract_polygon_roi(img_bgr, landmarks, _LEFT_CHEEK_LANDMARKS),
+        "Right Cheek": _extract_polygon_roi(img_bgr, landmarks, _RIGHT_CHEEK_LANDMARKS),
+    }
+    return rois, face_box
+
+
 def _detect_with_mediapipe(img_bgr: np.ndarray) -> tuple[dict[str, np.ndarray], tuple[int, int, int, int] | None, str]:
-    """Use MediaPipe Face Mesh (when available) to locate forehead and cheek ROIs."""
-    if mp is None or not hasattr(mp, "solutions") or not hasattr(mp.solutions, "face_mesh"):
+    """Use MediaPipe FaceLandmarker (Tasks API) or FaceMesh (legacy) to locate forehead and cheek ROIs."""
+    if mp is None:
         return {}, None, "Unavailable"
 
     img_rgb = cv2.cvtColor(img_bgr, cv2.COLOR_BGR2RGB)
-    h, w = img_bgr.shape[:2]
+    model_path = Path(__file__).resolve().parent.parent / "models" / "face_landmarker.task"
 
-    with mp.solutions.face_mesh.FaceMesh(
-        static_image_mode=True,
-        max_num_faces=1,
-        refine_landmarks=False,
-        min_detection_confidence=0.45,
-    ) as face_mesh:
-        results = face_mesh.process(img_rgb)
-        if not results.multi_face_landmarks:
-            return {}, None, "MediaPipe (no face)"
+    # Modern MediaPipe Tasks API (>= 0.10.x / 1.x)
+    if model_path.exists() and hasattr(mp, "tasks"):
+        try:
+            from mediapipe.tasks.python.vision import face_landmarker as mp_fl
 
-        landmarks = results.multi_face_landmarks[0].landmark
-        xs = [int(lm.x * w) for lm in landmarks]
-        ys = [int(lm.y * h) for lm in landmarks]
-        x0, y0 = max(0, min(xs)), max(0, min(ys))
-        x1, y1 = min(w, max(xs)), min(h, max(ys))
-        face_box = (x0, y0, max(1, x1 - x0), max(1, y1 - y0))
+            options = mp_fl.FaceLandmarkerOptions(
+                base_options=mp.tasks.BaseOptions(model_asset_path=str(model_path)),
+                num_faces=1,
+                min_face_detection_confidence=0.45,
+                min_face_presence_confidence=0.45,
+            )
+            with mp_fl.FaceLandmarker.create_from_options(options) as landmarker:
+                mp_image = mp.Image(image_format=mp.ImageFormat.SRGB, data=img_rgb)
+                result = landmarker.detect(mp_image)
+                if result.face_landmarks:
+                    rois, face_box = _rois_from_landmarks(img_bgr, result.face_landmarks[0])
+                    return rois, face_box, "MediaPipe FaceLandmarker"
+                return {}, None, "MediaPipe (no face)"
+        except Exception:
+            pass
 
-        rois = {
-            "Forehead": _extract_polygon_roi(img_bgr, landmarks, _FOREHEAD_LANDMARKS),
-            "Left Cheek": _extract_polygon_roi(img_bgr, landmarks, _LEFT_CHEEK_LANDMARKS),
-            "Right Cheek": _extract_polygon_roi(img_bgr, landmarks, _RIGHT_CHEEK_LANDMARKS),
-        }
-        return rois, face_box, "MediaPipe FaceMesh"
+    # Legacy MediaPipe Solutions API fallback
+    if hasattr(mp, "solutions") and hasattr(mp.solutions, "face_mesh"):
+        with mp.solutions.face_mesh.FaceMesh(
+            static_image_mode=True,
+            max_num_faces=1,
+            refine_landmarks=False,
+            min_detection_confidence=0.45,
+        ) as face_mesh:
+            results = face_mesh.process(img_rgb)
+            if not results.multi_face_landmarks:
+                return {}, None, "MediaPipe (no face)"
+            rois, face_box = _rois_from_landmarks(img_bgr, results.multi_face_landmarks[0].landmark)
+            return rois, face_box, "MediaPipe FaceMesh"
+
+    return {}, None, "Unavailable"
 
 
 def _detect_with_opencv_haar(img_bgr: np.ndarray) -> tuple[dict[str, np.ndarray], tuple[int, int, int, int] | None, str]:
