@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}User Profile — shadeAI{% endblock %}
+
+{% block content %}
+<div class="page-shell">
+  <div class="page-header">
+    <div>
+      <div class="section-kicker">Account &amp; Privacy <span>✳</span></div>
+      <h1>Your <em>Profile</em></h1>
+      <p class="page-subtitle">Manage your styling preferences, privacy controls, and account security.</p>
+    </div>
+    <a class="button button-outline" href="{{ url_for('main.dashboard') }}">← Back to Dashboard</a>
+  </div>
+
+  <div class="grid-2">
+    <form class="panel" method="post" action="{{ url_for('main.profile') }}">
+      <input type="hidden" name="action" value="update_profile">
+      <h3 style="margin:0 0 18px; font-size:24px;">Style &amp; privacy preferences</h3>
+
+      <div class="form-field">
+        <label for="name">Display name</label>
+        <input id="name" name="name" type="text" value="{{ g.user.name }}" required>
+      </div>
+
+      <div class="form-field">
+        <label>Email address</label>
+        <input type="email" value="{{ g.user.email }}" disabled style="background:#f2f0e8; color:var(--muted);">
+      </div>
+
+      <div class="form-field">
+        <label>Preferred outfit occasions</label>
+        <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:6px;">
+          {% for occ in occasions %}
+            <label style="display:inline-flex; align-items:center; gap:6px; font-size:13px; text-transform:none; letter-spacing:0; color:var(--ink); font-weight:500;">
+              <input type="checkbox" name="occasions" value="{{ occ }}" {% if occ in g.user.preferred_occasions %}checked{% endif %}>
+              {{ occ }}
+            </label>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="form-field">
+        <label for="privacy_mode">Photo handling preference</label>
+        <select id="privacy_mode" name="privacy_mode">
+          <option value="discard_photo" {% if g.user.privacy_mode == 'discard_photo' %}selected{% endif %}>Discard uploaded photo immediately (store HEX &amp; undertone only)</option>
+          <option value="session_only" {% if g.user.privacy_mode == 'session_only' %}selected{% endif %}>Minimal logging — discard photo &amp; clear history manually</option>
+        </select>
+      </div>
+
+      <div class="form-field">
+        <label for="bio_note">Personal wardrobe note</label>
+        <textarea id="bio_note" name="bio_note" rows="3" placeholder="e.g. Looking for earthy office wear and festive kurta ideas">{{ g.user.bio_note }}</textarea>
+      </div>
+
+      <button class="button button-dark" type="submit">Save preferences</button>
+    </form>
+
+    <div style="display:flex; flex-direction:column; gap:20px;">
+      <div class="panel">
+        <h3 style="margin:0 0 12px; font-size:22px;">Account summary</h3>
+        <p style="font-size:13px; color:var(--muted); line-height:1.7;">
+          Member since <strong>{{ g.user.created_at }}</strong><br>
+          Analyses stored: <strong>{{ analyses_count }}</strong> · Saved shades: <strong>{{ saved_colours_count }}</strong> · Saved outfits: <strong>{{ saved_outfits_count }}</strong>
+        </p>
+      </div>
+
+      <form class="panel" method="post" action="{{ url_for('main.profile') }}">
+        <input type="hidden" name="action" value="update_password">
+        <h3 style="margin:0 0 14px; font-size:22px;">Change password</h3>
+        <div class="form-field">
+          <label for="new_password">New password (min 6 characters)</label>
+          <input id="new_password" name="new_password" type="password" required minlength="6" placeholder="••••••••">
+        </div>
+        <button class="button button-outline button-sm" type="submit">Update password</button>
+      </form>
+
+      <form class="panel-muted" method="post" action="{{ url_for('main.profile') }}" onsubmit="return confirm('Clear all saved analysis history from your account?');">
+        <input type="hidden" name="action" value="clear_history">
+        <h3 style="margin:0 0 8px; font-size:20px;">Privacy &amp; data control</h3>
+        <p style="font-size:13px; color:var(--muted); line-height:1.65; margin:0 0 14px;">
+          Uploaded photos are never stored, and you can delete your past skin-tone analysis records anytime.
+        </p>
+        <button class="button button-terracotta button-sm" type="submit">Clear analysis history</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

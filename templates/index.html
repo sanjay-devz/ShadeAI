@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+{% block title %}shadeAI — Discover the colours that define you{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="hero-copy">
+    <div class="eyebrow"><span class="sparkle">✳</span> A little more you, in every shade</div>
+    <h1>Discover the<br>colours that <em>define</em> you.</h1>
+    <p class="hero-lede">Your best colours aren’t rules to follow. Upload a photo, explore your estimated skin tone and undertone, and discover palettes and outfit ideas that feel like you.</p>
+    <div class="hero-actions">
+      <a class="button button-dark" href="{{ url_for('main.analyze') }}">Find your colours <span>→</span></a>
+      <a class="text-link" href="#how-it-works">See how it works <span>↓</span></a>
+    </div>
+    <div class="hero-proof">
+      <div class="avatar-stack" aria-hidden="true"><span>✿</span><span>◒</span><span>❋</span></div>
+      <span>Personal colour, made approachable &amp; private</span>
+    </div>
+  </div>
+  <div class="hero-art" aria-label="A portrait beside a warm seasonal colour palette">
+    <div class="art-orbit orbit-one"></div>
+    <div class="art-orbit orbit-two"></div>
+    <div class="portrait-frame">
+      <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=1000&q=85" alt="Portrait in soft natural light">
+    </div>
+    <div class="art-note note-top">
+      <span class="note-icon">✳</span>
+      <span><b>Your colours,</b><small>a new way to explore</small></span>
+    </div>
+    <div class="swatch-card">
+      <span class="swatch-label">A little palette preview</span>
+      <div class="swatches">
+        <i style="--swatch:#bf7659"></i>
+        <i style="--swatch:#d1a45e"></i>
+        <i style="--swatch:#727d62"></i>
+        <i style="--swatch:#a7a782"></i>
+        <i style="--swatch:#eee1ce"></i>
+      </div>
+      <span class="swatch-caption">Warm · soft · grounded</span>
+    </div>
+    <span class="art-caption">Find your kind of colour <span>✳</span></span>
+  </div>
+  <div class="hero-bottom">
+    <span>PERSONAL COLOUR, REIMAGINED</span>
+    <span class="bottom-line"></span>
+    <span>01 — 03</span>
+  </div>
+</section>
+
+<section class="intro" id="about">
+  <div class="section-kicker">A softer way to get dressed <span>✳</span></div>
+  <div class="intro-grid">
+    <h2>More than a colour.<br><em>A feeling.</em></h2>
+    <div>
+      <p>Ever found an outfit you love, then wondered if the colour loves you back? shadeAI helps you explore shades that complement your colouring, so getting dressed feels less like guesswork.</p>
+      <p class="muted">Lighting, camera quality, and makeup can always shift a photo. Treat our suggestions as a helpful starting point—never strict fashion rules.</p>
+    </div>
+  </div>
+</section>
+
+<section class="try-section" id="try-it">
+  <div class="try-copy">
+    <div class="section-kicker light-kicker">Your colour story starts here <span>✳</span></div>
+    <h2>Curious about<br><em>your colours?</em></h2>
+    <p>Upload a photo in soft, natural light. MediaPipe &amp; OpenCV locate balanced facial regions to estimate your skin tone and undertone in seconds.</p>
+    <div class="privacy-note">
+      <span>⌑</span>
+      <span>
+        <b>Your photo stays private.</b>
+        <small>Photos are processed in-memory for colour extraction and discarded immediately. Only your HEX code and palette profile are saved.</small>
+      </span>
+    </div>
+  </div>
+
+  <form class="upload-card" id="analyze-upload-form" action="{{ url_for('main.analyze') }}" method="post" enctype="multipart/form-data">
+    <div class="upload-top">
+      <span class="step-tag">SKIN TONE ANALYSIS</span>
+      <span class="step-count">01 <i>/</i> 03</span>
+    </div>
+    <div class="upload-inner" id="drop-zone">
+      <div class="upload-icon" id="upload-icon">↑</div>
+      <h3 id="upload-title">Choose a photo to begin</h3>
+      <p id="upload-copy">A front-facing photo in soft daylight works best.</p>
+      <label class="button button-terracotta" for="photo-input">Choose a photo <span>＋</span></label>
+      <input id="photo-input" name="photo" type="file" accept="image/*" hidden>
+      <button type="submit" id="analyse-submit-btn" class="button button-dark" style="display:none; margin-top: 12px;">Analyse my skin tone →</button>
+      <span class="file-hint">JPG, PNG or WEBP · Processed in-memory &amp; discarded</span>
+    </div>
+    <div id="upload-status" class="loading-note" aria-live="polite"></div>
+    <div class="upload-footer">
+      <span>Or open the <a href="{{ url_for('main.analyze') }}" style="text-decoration:underline;">full analysis studio</a></span>
+      <span>↗</span>
+    </div>
+  </form>
+</section>
+
+<section class="steps-section" id="how-it-works">
+  <div class="section-heading">
+    <div>
+      <div class="section-kicker">Easy as 1, 2, you <span>✳</span></div>
+      <h2>A little insight.<br><em>A lot of possibility.</em></h2>
+    </div>
+    <p>Personal colour analysis, outfit pairings, and saved collections brought together in one calm space.</p>
+  </div>
+  <div class="steps-grid">
+    <article class="step-card">
+      <span class="step-number">01</span>
+      <div class="step-illustration face-illustration">
+        <span class="face-halo"></span>
+        <span class="face-shape">◡</span>
+        <span class="face-spark">✳</span>
+      </div>
+      <h3>Start with a photo</h3>
+      <p>Facial landmarks identify forehead and cheek zones while filtering out harsh shadows and highlights.</p>
+      <a href="{{ url_for('main.analyze') }}">Open skin analysis <span>↗</span></a>
+    </article>
+    <article class="step-card">
+      <span class="step-number">02</span>
+      <div class="step-illustration tone-illustration">
+        <div class="tone-chip">undertone<br><b>explored</b></div>
+        <span class="tone-dot dot-a"></span>
+        <span class="tone-dot dot-b"></span>
+        <span class="tone-dot dot-c"></span>
+      </div>
+      <h3>Explore your tones</h3>
+      <p>See your estimated skin HEX, depth category, and warm, cool, or neutral undertone clearly explained.</p>
+      <a href="{{ url_for('main.palettes') }}">Browse colour explorer <span>↗</span></a>
+    </article>
+    <article class="step-card">
+      <span class="step-number">03</span>
+      <div class="step-illustration palette-illustration">
+        <span style="--c:#cf8064"></span>
+        <span style="--c:#d5ad72"></span>
+        <span style="--c:#9a9872"></span>
+        <span style="--c:#74816c"></span>
+        <span style="--c:#e8ddca"></span>
+      </div>
+      <h3>Build outfits &amp; save</h3>
+      <p>Discover casual, formal, traditional, and everyday combinations—and save favourites to your dashboard.</p>
+      <a href="{{ url_for('main.outfits') }}">Explore outfit ideas <span>↗</span></a>
+    </article>
+  </div>
+</section>
+
+<section class="palette-section" id="your-palette">
+  <div class="palette-copy">
+    <div class="section-kicker">Colour is personal <span>✳</span></div>
+    <h2>Meet your new<br><em>closet companions.</em></h2>
+    <p>Explore curated shades with exact HEX codes, test 3-colour pairings side-by-side, and save your favourite palettes to personal collections.</p>
+    <a class="button button-dark" href="{{ url_for('main.palettes') }}">Explore palettes <span>→</span></a>
+  </div>
+  <div class="palette-display">
+    <div class="palette-photo">
+      <img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1000&q=85" alt="Fashion and styling inspiration">
+    </div>
+    <div class="colour-list">
+      <div class="colour-row"><i style="--swatch:#c5795d"></i><span>Clay Rose</span><small>#C5795D</small></div>
+      <div class="colour-row"><i style="--swatch:#d1a45e"></i><span>Golden Hour</span><small>#D1A45E</small></div>
+      <div class="colour-row"><i style="--swatch:#697968"></i><span>Garden Sage</span><small>#697968</small></div>
+      <div class="colour-row"><i style="--swatch:#eee1ce"></i><span>Soft Linen</span><small>#EEE1CE</small></div>
+    </div>
+    <span class="palette-stamp">A palette<br>to play with <b>✳</b></span>
+  </div>
+</section>
+
+<section class="quote-section">
+  <span class="quote-mark">“</span>
+  <blockquote>There are no wrong colours. There’s only the joy of finding the ones that feel like you.</blockquote>
+  <span class="quote-credit">THE SHADEAI WAY <span>✳</span></span>
+</section>
+{% endblock %}

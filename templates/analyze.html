@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Skin Tone Analysis — shadeAI{% endblock %}
+
+{% block content %}
+<div class="page-shell">
+  <div class="page-header">
+    <div>
+      <div class="section-kicker">Step 01 · Computer Vision Analysis <span>✳</span></div>
+      <h1>Skin Tone <em>Analysis</em></h1>
+      <p class="page-subtitle">Upload a front-facing photo in soft daylight. shadeAI locates balanced facial zones, estimates your skin tone and undertone, and immediately discards the image.</p>
+    </div>
+    {% if g.latest_analysis %}
+      <a class="button button-outline" href="{{ url_for('main.results', analysis_id=g.latest_analysis.id) }}">View latest result →</a>
+    {% endif %}
+  </div>
+
+  <div class="grid-2">
+    <form class="upload-card" id="analyze-upload-form" action="{{ url_for('main.analyze') }}" method="post" enctype="multipart/form-data">
+      <div class="upload-top">
+        <span class="step-tag">UPLOAD PORTRAIT</span>
+        <span class="step-count">01 <i>/</i> 03</span>
+      </div>
+      <div class="upload-inner" id="drop-zone">
+        <div class="upload-icon" id="upload-icon">↑</div>
+        <h3 id="upload-title">Drop your photo here</h3>
+        <p id="upload-copy">Clear, front-facing lighting without heavy filters gives the truest reading.</p>
+        <label class="button button-terracotta" for="photo-input">Choose a photo <span>＋</span></label>
+        <input id="photo-input" name="photo" type="file" accept="image/*" hidden>
+        <button type="submit" id="analyse-submit-btn" class="button button-dark" style="display:none; margin-top:12px;">Analyse my skin tone →</button>
+        <span class="file-hint">JPG, PNG, WEBP · Max 10 MB</span>
+      </div>
+      <div id="upload-status" class="loading-note" aria-live="polite"></div>
+      <div class="upload-footer">
+        <span>In-memory processing · Image never saved to disk</span>
+        <span>⌑</span>
+      </div>
+    </form>
+
+    <div style="display:flex; flex-direction:column; gap:20px;">
+      <div class="panel">
+        <div class="section-kicker">How we analyse <span>✳</span></div>
+        <h3 style="font-size:24px; margin:10px 0 12px;">Three facial zones, one thoughtful estimate</h3>
+        <p style="font-size:13px; color:var(--muted); line-height:1.75; margin:0 0 14px;">
+          Instead of averaging the background or hair, shadeAI uses facial detection to sample your <strong>forehead</strong>, <strong>left cheek</strong>, and <strong>right cheek</strong>, trims out shadows and bright glare, and clusters the dominant skin pixels in CIELAB colour space.
+        </p>
+        <ul style="margin:0; padding-left:18px; font-size:13px; color:var(--muted); line-height:1.85;">
+          <li><strong>Natural daylight:</strong> Stand near a window rather than under yellow bulbs or coloured LEDs.</li>
+          <li><strong>Minimal cast:</strong> Avoid heavy beauty filters so your natural undertone comes through.</li>
+          <li><strong>Starting point, not a rule:</strong> Always wear the colours that make you feel confident.</li>
+        </ul>
+      </div>
+
+      <div class="panel-muted">
+        <div class="section-kicker">Privacy guarantee <span>✳</span></div>
+        <h3 style="font-size:20px; margin:10px 0 8px;">Your photo never stays on our server</h3>
+        <p style="font-size:13px; color:var(--muted); line-height:1.7; margin:0;">
+          We process the image bytes directly in memory to extract three facial colour swatches and your undertone summary. Once analysed, the photograph is discarded—never written to disk or shared.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

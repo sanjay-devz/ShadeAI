@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Colour Palette Explorer — shadeAI{% endblock %}
+
+{% block content %}
+<div class="page-shell">
+  <div class="page-header">
+    <div>
+      <div class="section-kicker">Step 03 · Colour Palette Explorer <span>✳</span></div>
+      <h1>{{ selected_undertone }} <em>Palette</em> Explorer</h1>
+      <p class="page-subtitle">{{ palette.summary }}</p>
+    </div>
+    {% if collections %}
+      <div>
+        <label for="active-collection-select" style="display:block; font-size:10px; font-weight:700; letter-spacing:1px; color:var(--muted); margin-bottom:6px;">SAVE TO COLLECTION</label>
+        <select id="active-collection-select" style="padding:10px 14px; border:1px solid var(--line); background:#fff; font-family:inherit; font-size:13px;">
+          {% for col in collections %}
+            <option value="{{ col.id }}">{{ col.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="filter-bar">
+    <span style="font-size:11px; font-weight:700; letter-spacing:1px; color:var(--muted); margin-right:6px;">UNDERTONE:</span>
+    {% for ut in ['Warm', 'Cool', 'Neutral'] %}
+      <a class="filter-pill {% if selected_undertone == ut %}active{% endif %}"
+         href="{{ url_for('main.palettes', undertone=ut, category=selected_category) }}">{{ ut }}</a>
+    {% endfor %}
+
+    <span style="font-size:11px; font-weight:700; letter-spacing:1px; color:var(--muted); margin:0 6px 0 18px;">ROLE:</span>
+    {% for cat in ['All', 'Core', 'Complementary', 'Contrasting', 'Neutral'] %}
+      <a class="filter-pill {% if selected_category == cat %}active{% endif %}"
+         href="{{ url_for('main.palettes', undertone=selected_undertone, category=cat) }}">{{ cat }}</a>
+    {% endfor %}
+  </div>
+
+  <div class="pairing-tray">
+    <div>
+      <div style="font-size:10px; font-weight:700; letter-spacing:1.2px; color:var(--olive); margin-bottom:6px;">INTERACTIVE PAIRING PREVIEW</div>
+      <div id="pairing-slots" class="pairing-slots">
+        <span style="font-size:12px; color:var(--muted);">Click "Pair" on up to 3 shades below to preview how they look side-by-side.</span>
+      </div>
+    </div>
+    <button type="button" id="clear-pairing-btn" class="button button-outline button-sm">Clear preview</button>
+  </div>
+
+  <div class="grid-4">
+    {% for colour in colours %}
+      <article class="colour-card">
+        <div class="colour-swatch-top" style="background: {{ colour.hex }};">
+          <span class="swatch-cat">{{ colour.category }}</span>
+        </div>
+        <div class="colour-body">
+          <div class="colour-meta">
+            <h3>{{ colour.name }}</h3>
+            <button type="button" class="hex-btn js-copy-hex" data-hex="{{ colour.hex }}" title="Copy HEX code">{{ colour.hex }}</button>
+          </div>
+          <p class="colour-note">{{ colour.note }}</p>
+          <div class="colour-actions">
+            {% if colour.hex.upper() in saved_hexes %}
+              <button type="button" class="button button-dark button-sm" disabled>Saved ✓</button>
+            {% else %}
+              <button type="button"
+                      class="button button-outline button-sm js-save-colour"
+                      data-name="{{ colour.name }}"
+                      data-hex="{{ colour.hex }}"
+                      data-category="{{ colour.category }}"
+                      data-undertone="{{ selected_undertone }}"
+                      data-note="{{ colour.note }}">Save shade</button>
+            {% endif %}
+            <button type="button"
+                    class="button button-outline button-sm js-pair-colour"
+                    data-name="{{ colour.name }}"
+                    data-hex="{{ colour.hex }}">Pair</button>
+          </div>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

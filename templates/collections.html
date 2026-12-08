@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% block title %}Saved Collections — shadeAI{% endblock %}
+
+{% block content %}
+<div class="page-shell">
+  <div class="page-header">
+    <div>
+      <div class="section-kicker">Your Curated Closet <span>✳</span></div>
+      <h1>Saved <em>Collections</em></h1>
+      <p class="page-subtitle">Organise your favourite shades and outfit combinations into personal collections to revisit before shopping or dressing.</p>
+    </div>
+    <div style="display:flex; gap:10px;">
+      <a class="button button-outline" href="{{ url_for('main.palettes') }}">Browse Shades</a>
+      <a class="button button-dark" href="{{ url_for('main.outfits') }}">Browse Outfits</a>
+    </div>
+  </div>
+
+  <div class="grid-2" style="grid-template-columns: 320px 1fr; align-items:start;">
+    <div class="panel">
+      <div class="section-kicker">Collections <span>✳</span></div>
+      <div style="display:flex; flex-direction:column; gap:8px; margin:16px 0 24px;">
+        <a href="{{ url_for('main.collections', collection_id='all') }}"
+           class="filter-pill {% if active_collection == 'all' %}active{% endif %}"
+           style="display:flex; justify-content:space-between;">
+          <span>All Saved Items</span>
+        </a>
+        {% for col in collections %}
+          <div style="display:flex; gap:6px; align-items:center;">
+            <a href="{{ url_for('main.collections', collection_id=col.id) }}"
+               class="filter-pill {% if active_collection|string == col.id|string %}active{% endif %}"
+               style="flex:1;">
+              {{ col.name }}
+            </a>
+            {% if collections|length > 1 %}
+              <form method="post" action="{{ url_for('main.collections_delete', collection_id=col.id) }}" onsubmit="return confirm('Delete this collection? Saved items will remain under All.');">
+                <button type="submit" class="button button-outline button-sm" title="Delete collection">×</button>
+              </form>
+            {% endif %}
+          </div>
+        {% endfor %}
+      </div>
+
+      <form method="post" action="{{ url_for('main.collections_create') }}" style="border-top:1px solid var(--line); padding-top:18px;">
+        <h3 style="font-size:18px; margin:0 0 12px;">New collection</h3>
+        <div class="form-field">
+          <label for="col-name">Collection name</label>
+          <input id="col-name" name="name" type="text" required placeholder="e.g. Festive Wardrobe">
+        </div>
+        <div class="form-field">
+          <label for="col-desc">Short note (optional)</label>
+          <input id="col-desc" name="description" type="text" placeholder="Autumn weddings &amp; dinners">
+        </div>
+        <button class="button button-terracotta button-sm" type="submit" style="width:100%;">Create collection ＋</button>
+      </form>
+    </div>
+
+    <div style="display:flex; flex-direction:column; gap:32px;">
+      <section>
+        <h2 style="font-size:28px; margin:0 0 16px;">Saved <em>Colours</em> ({{ saved_colours|length }})</h2>
+        {% if saved_colours %}
+          <div class="grid-3">
+            {% for sc in saved_colours %}
+              <article class="colour-card">
+                <div class="colour-swatch-top" style="background:{{ sc.hex_code }};">
+                  <span class="swatch-cat">{{ sc.category }}</span>
+                </div>
+                <div class="colour-body">
+                  <div class="colour-meta">
+                    <h3>{{ sc.colour_name }}</h3>
+                    <button type="button" class="hex-btn js-copy-hex" data-hex="{{ sc.hex_code }}">{{ sc.hex_code }}</button>
+                  </div>
+                  <p class="colour-note">{{ sc.note or sc.undertone ~ ' palette shade' }}</p>
+                  <div class="colour-actions">
+                    <button type="button" class="button button-outline button-sm js-remove-colour" data-id="{{ sc.id }}">Remove</button>
+                  </div>
+                </div>
+              </article>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="panel-muted">
+            <p style="margin:0; font-size:13px; color:var(--muted);">No saved colours in this view yet. Head to the <a href="{{ url_for('main.palettes') }}" style="text-decoration:underline;">Colour Palette Explorer</a> to save shades you love.</p>
+          </div>
+        {% endif %}
+      </section>
+
+      <section>
+        <h2 style="font-size:28px; margin:0 0 16px;">Saved <em>Outfit Combinations</em> ({{ saved_outfits|length }})</h2>
+        {% if saved_outfits %}
+          <div class="grid-2">
+            {% for so in saved_outfits %}
+              <article class="outfit-card">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <span class="badge badge-olive">{{ so.occasion }}</span>
+                  <span class="badge">{{ so.undertone }}</span>
+                </div>
+                <h3 style="margin:0; font-size:20px;">{{ so.title }}</h3>
+                <div class="outfit-strips">
+                  {% for piece in so.pieces %}
+                    <div style="background:{{ piece.hex }};"></div>
+                  {% endfor %}
+                </div>
+                <div class="outfit-piece-list">
+                  {% for piece in so.pieces %}
+                    <div class="outfit-piece">
+                      <span class="outfit-piece-left"><i style="background:{{ piece.hex }}"></i> <strong>{{ piece.item }}</strong></span>
+                      <span style="color:var(--muted);">{{ piece.colour }} · {{ piece.hex }}</span>
+                    </div>
+                  {% endfor %}
+                </div>
+                <button type="button" class="button button-outline button-sm js-remove-outfit" data-id="{{ so.id }}">Remove outfit</button>
+              </article>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="panel-muted">
+            <p style="margin:0; font-size:13px; color:var(--muted);">No saved outfits here yet. Visit <a href="{{ url_for('main.outfits') }}" style="text-decoration:underline;">Outfit Suggestions</a> to save combinations.</p>
+          </div>
+        {% endif %}
+      </section>
+    </div>
+  </div>
+</div>
+{% endblock %}
